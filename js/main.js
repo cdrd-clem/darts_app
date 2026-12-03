@@ -130,10 +130,23 @@ btnUndo.addEventListener("click", () => {
     }
 })
 
+import {  playCricketVolley } from "./core/cricket.js";
 
+const g = createCricketGame(["Alice", "Bob"], [15, 20]);
+playCricketVolley(g, [[20, 3], [0, 1], [0, 1]]);
+console.log(g.currentPlayer, g.finished);          // attendu : 1 false
+playCricketVolley(g, [[5, 1], [0, 1], [0, 1]]);
+console.log(g.currentPlayer, g.finished);          // attendu : 0 false
 
-console.log(createCricketGame(["Alice", "Bob"], [15, 16, 17, 18, 19, 20, 25]));
+const h = createCricketGame(["Alice", "Bob"], [15, 20]);
+h.players[0].marks[20] = 3;
+playCricketVolley(h, [[15, 3], [0, 1], [0, 1]]);
+console.log(h.finished, h.winner, h.currentPlayer); // attendu : true "Alice" 0
 
-const test = createCricketGame(["Alice", "Bob"], [15, 20]);
-test.players[0].marks[20] = 3;
-console.log(test.players[1].marks[20]);   // attendu : 0
+const k = createCricketGame(["Alice", "Bob"], [15, 20]);
+k.players[1].points = 50;
+k.players[0].marks[20] = 3;
+playCricketVolley(k, [[15, 3], [0, 1], [0, 1]]);
+console.log(k.finished, k.currentPlayer);          // attendu : false 1
+
+playCricketVolley(h, [[20, 1], [0, 1], [0, 1]]);   // attendu : erreur « La partie est terminée. »
