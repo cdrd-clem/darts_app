@@ -1,6 +1,7 @@
 import { createGame, playVolley } from "./core/game.js";
 import { render } from "./ui/render.js";
 import { formatDart } from "./ui/format.js";
+import { createCricketGame } from "./core/cricket.js";
 
 const reponse = prompt("Noms des joueurs, séparés par des virgules");
 let names = [];
@@ -128,3 +129,11 @@ btnUndo.addEventListener("click", () => {
         volleyText.textContent = `Volée : ${currentTexts().join(", ")}`;
     }
 })
+
+
+
+console.log(createCricketGame(["Alice", "Bob"], [15, 16, 17, 18, 19, 20, 25]));
+
+const test = createCricketGame(["Alice", "Bob"], [15, 20]);
+test.players[0].marks[20] = 3;
+console.log(test.players[1].marks[20]);   // attendu : 0
