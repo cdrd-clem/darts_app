@@ -1,0 +1,21 @@
+button {
+    font-size: 1.2rem;
+    padding: 12px;
+}
+
+#pad {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+}
+
+#multipliers {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+#multipliers button.active {
+    background-color: #2d6cdf;
+    color: white;
+}
