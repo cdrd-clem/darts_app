@@ -2,7 +2,7 @@
 import { createGame, playVolley } from "./core/game.js";
 import { render } from "./ui/render.js";
 import { formatDart } from "./ui/format.js";
-import { createCricketGame, applyDart } from "./core/cricket.js";
+import { createCricketGame, playCricketVolley } from "./core/cricket.js";
 import { renderCricket } from "./ui/renderCricket.js";
 
 // ==== FONCTIONS PARTAGEE ====
@@ -137,7 +137,81 @@ btnUndo.addEventListener("click", () => {
 
 // ==== CRICKET ====
 let cricketState = null;
+let cricketMultiplier = 1;
+let cricketDarts = [];
 
+const cricketSimple = document.getElementById("cricketSimple");
+const cricketDouble = document.getElementById("cricketDouble");
+const cricketTriple = document.getElementById("cricketTriple");
+
+function updateMultiplierButtonsCricket() {
+    cricketSimple.classList.toggle("active", cricketMultiplier === 1);
+    cricketDouble.classList.toggle("active", cricketMultiplier === 2);
+    cricketTriple.classList.toggle("active", cricketMultiplier === 3);
+}
+
+updateMultiplierButtonsCricket();
+
+cricketSimple.addEventListener("click", () =>{
+    cricketMultiplier =1;
+    updateMultiplierButtonsCricket();
+}
+)
+
+cricketDouble.addEventListener("click", () =>{
+    cricketMultiplier =2;
+    updateMultiplierButtonsCricket();
+}
+)
+
+cricketTriple.addEventListener("click", () =>{
+    cricketMultiplier =3;
+    updateMultiplierButtonsCricket();
+}
+)
+
+const cricketPad = document.getElementById("cricketPad");
+const cricketVolley = document.getElementById("cricketVolley");
+const cricketNumbers = [0,15,16,17,18,19,20,25];
+
+function cricketTexts() {
+    const textes = [];
+    for (const dart of cricketDarts) {
+        textes.push(formatDart(dart[0], dart[1]));
+    }
+    return textes;
+}
+
+for (const n of cricketNumbers) {
+    const b = document.createElement("button");
+    b.textContent = n;
+    b.addEventListener("click", () => {
+        if (cricketState.finished) {
+            return;
+        }
+        if (n === 25 && cricketMultiplier === 3) {
+            cricketVolley.textContent = "Pas de triple bull.";
+            cricketMultiplier = 1;
+            updateMultiplierButtonsCricket();
+            return;
+        }
+        if (n === 0) {
+            cricketMultiplier = 1;
+        }
+        cricketDarts.push([n, cricketMultiplier]);
+        cricketMultiplier = 1;
+        updateMultiplierButtonsCricket();
+        cricketVolley.textContent = `Volée : ${cricketTexts().join(", ")}`;
+        
+        if (cricketDarts.length === 3) {
+            playCricketVolley(cricketState, cricketDarts);
+            cricketDarts = [];
+            cricketVolley.textContent = "";
+            renderCricket(cricketState);
+        }
+    });
+    cricketPad.appendChild(b);
+}
 
 // ==== MENU ====
 
