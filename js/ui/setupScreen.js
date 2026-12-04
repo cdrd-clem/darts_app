@@ -3,11 +3,19 @@
 //
 // showSetup({
 //     title: "301",
+//     rulesKey: "x01",         // affiche le bouton "Règles" (clé de rules.js)
 //     doubleOutOption: true,   // affiche le bouton double-out (301 / 501)
 //     numbersOption: true,     // affiche le choix des numéros (Cricket personnalisé)
-//     onStart: (result) => ...,   result = { names, doubleOut, numbers }
+//     choices: [               // réglages au choix (un bouton par valeur)
+//         { key: "rounds", title: "Nombre de tours",
+//           values: [{ label: "7 tours", value: 7 }, { label: "20 tours", value: 20 }] },
+//     ],
+//     onStart: (result) => ...,   result = { names, doubleOut, numbers, choices }
+//                                 (result.choices.rounds vaut 7 ou 20)
 //     onCancel: () => ...,
 // })
+
+import { showRules } from "./rulesDialog.js";
 
 export const CLASSIC_NUMBERS = [15, 16, 17, 18, 19, 20, 25];
 
@@ -46,6 +54,14 @@ export function showSetup(options) {
     root.innerHTML = "";
 
     root.appendChild(createElement("h1", "", options.title));
+
+    if (options.rulesKey) {
+        const btnRules = createElement("button", "setup-rules", "ⓘ Règles du jeu");
+        btnRules.addEventListener("click", () => {
+            showRules(options.rulesKey);
+        });
+        root.appendChild(btnRules);
+    }
 
     // ---------- joueurs ----------
     root.appendChild(createElement("h2", "", "Joueurs"));
@@ -114,6 +130,33 @@ export function showSetup(options) {
         root.appendChild(createElement("p", "setup-help", "Oui : il faut finir sur un double. Non : on finit à 0 pile, avec n'importe quelle fléchette."));
     }
 
+    // ---------- réglages au choix ----------
+    const choiceValues = {};
+    if (options.choices) {
+        for (const choice of options.choices) {
+            choiceValues[choice.key] = choice.values[0].value; // la première valeur est le défaut
+
+            root.appendChild(createElement("h2", "", choice.title));
+            const group = createElement("div", "setup-choice");
+            group.style.gridTemplateColumns = `repeat(${choice.values.length}, 1fr)`;
+
+            const buttons = [];
+            for (let i = 0; i < choice.values.length; i++) {
+                const button = createElement("button", "", choice.values[i].label);
+                button.classList.toggle("active", i === 0);
+                button.addEventListener("click", () => {
+                    choiceValues[choice.key] = choice.values[i].value;
+                    for (let j = 0; j < buttons.length; j++) {
+                        buttons[j].classList.toggle("active", j === i);
+                    }
+                });
+                buttons.push(button);
+                group.appendChild(button);
+            }
+            root.appendChild(group);
+        }
+    }
+
     // ---------- numéros du Cricket personnalisé ----------
     const selected = new Set(CLASSIC_NUMBERS);
     let counter = null;
@@ -167,6 +210,7 @@ export function showSetup(options) {
             names: makeNamesUnique(names),
             doubleOut: doubleOut,
             numbers: numbers,
+            choices: choiceValues,
         });
     });
 

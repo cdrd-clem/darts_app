@@ -30,7 +30,7 @@ export function render(game) {
         const li = document.createElement("li");
         
         let text = `${player.name} : ${player.capital}`;
-        if (player.lastVolley && game.currentPlayer !== i){
+        if (player.lastVolley && (game.finished || game.currentPlayer !== i)){
             text = text + ` (last round : ${player.lastVolley})`;
         }
         li.textContent = text;

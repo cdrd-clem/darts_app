@@ -101,7 +101,7 @@ button.active {
 #menu {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 10px;
 }
 
 #menu::before {
@@ -117,8 +117,8 @@ button.active {
 }
 
 #menu button {
-    min-height: 84px;
-    font-size: 1.3rem;
+    min-height: 66px;
+    font-size: 1.2rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     background: var(--surface);
@@ -181,7 +181,8 @@ button.active {
 /* ---------- Liste des joueurs (Caps et 301/501) ---------- */
 
 #players,
-#x01Game ul {
+#x01Game ul,
+#simpleGame ul {
     display: grid;
     gap: 8px;
     margin: 10px 0 14px;
@@ -190,7 +191,8 @@ button.active {
 }
 
 #players li,
-#x01Game li {
+#x01Game li,
+#simpleGame li {
     padding: 12px 14px;
     background: var(--surface);
     border: 1px solid var(--border);
@@ -198,7 +200,8 @@ button.active {
 }
 
 #players li.current,
-#x01Game li.current {
+#x01Game li.current,
+#simpleGame li.current {
     border-color: var(--cyan);
     box-shadow: 0 0 12px rgba(0, 229, 255, 0.3);
 }
@@ -454,13 +457,24 @@ input {
     user-select: text;
 }
 
-#btnBack {
-    min-height: 40px;
+#topBar {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
     margin-bottom: 4px;
+}
+
+#btnBack,
+#btnRules {
+    min-height: 40px;
     padding: 0 14px;
     font-size: 0.95rem;
     color: var(--muted);
     background: transparent;
+}
+
+#btnRules {
+    color: var(--cyan);
 }
 
 /* ---------- Écran de configuration ---------- */
@@ -594,4 +608,92 @@ button:disabled {
 .dialog-actions button.danger {
     color: var(--magenta);
     border-color: var(--magenta);
+}
+
+/* ==========================================================
+   Réglages au choix et ligne de cible (Around the Clock, Shanghai, Baseball)
+   ========================================================== */
+
+.setup-choice {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.setup-choice button {
+    padding: 0 6px;
+    font-size: 0.95rem;
+}
+
+.target-info {
+    min-height: 1.4em;
+    margin: 4px 0 8px;
+    text-align: center;
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--magenta);
+    text-shadow: 0 0 10px rgba(255, 46, 200, 0.4);
+}
+
+/* ==========================================================
+   Règles du jeu
+   ========================================================== */
+
+.setup-rules {
+    display: block;
+    margin: 0 auto 18px;
+    min-height: 40px;
+    font-size: 0.95rem;
+    color: var(--cyan);
+    background: transparent;
+}
+
+.rules-card {
+    max-width: 380px;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    border-color: var(--cyan);
+    box-shadow: 0 0 24px rgba(0, 229, 255, 0.25);
+}
+
+.rules-card h2 {
+    margin-bottom: 10px;
+    color: var(--cyan);
+}
+
+.rules-content {
+    flex: 1;
+    overflow-y: auto;
+    margin-bottom: 14px;
+    padding-right: 4px;
+    -webkit-overflow-scrolling: touch;
+}
+
+.rules-content h3 {
+    margin: 14px 0 6px;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--magenta);
+}
+
+.rules-content ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.rules-content li {
+    margin-bottom: 6px;
+    font-size: 0.95rem;
+    line-height: 1.45;
+}
+
+.rules-card .primary {
+    min-height: 52px;
+    color: var(--cyan);
+    border-color: var(--cyan);
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.3);
 }

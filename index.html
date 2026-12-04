@@ -11,7 +11,11 @@
     <meta name="theme-color" content="#0d0d16">
 </head>
 <body>
-    <button id="btnBack" class="hidden">← Menu</button>
+    <!-- Barre du haut, visible pendant une partie -->
+    <div id="topBar" class="hidden">
+        <button id="btnBack">← Menu</button>
+        <button id="btnRules">ⓘ Règles</button>
+    </div>
 
     <!-- Menu d'accueil -->
     <div id="menu">
@@ -20,6 +24,9 @@
         <button id="btnCricketCustom">Cricket personnalisé</button>
         <button id="btn301">301</button>
         <button id="btn501">501</button>
+        <button id="btnClock">Around the Clock</button>
+        <button id="btnShanghai">Shanghai</button>
+        <button id="btnBaseball">Baseball</button>
     </div>
 
     <!-- Écran de configuration (rempli par js/ui/setupScreen.js) -->
@@ -59,5 +66,8 @@
 
     <!-- 301 / 501 (rempli par js/ui/x01Game.js) -->
     <div id="x01Game" class="hidden"></div>
+
+    <!-- Around the Clock, Shanghai, Baseball (rempli par js/ui/simpleGame.js) -->
+    <div id="simpleGame" class="hidden"></div>
 </body>
 </html>
