@@ -139,6 +139,8 @@ btnUndo.addEventListener("click", () => {
 let cricketState = null;
 let cricketMultiplier = 1;
 let cricketDarts = [];
+let cricketSnapshot = null;
+let cricketLastDarts = [];
 
 const cricketSimple = document.getElementById("cricketSimple");
 const cricketDouble = document.getElementById("cricketDouble");
@@ -199,11 +201,14 @@ for (const n of cricketNumbers) {
             cricketMultiplier = 1;
         }
         cricketDarts.push([n, cricketMultiplier]);
+        cricketSnapshot = null;
         cricketMultiplier = 1;
         updateMultiplierButtonsCricket();
         cricketVolley.textContent = `Volée : ${cricketTexts().join(", ")}`;
         
         if (cricketDarts.length === 3) {
+            cricketSnapshot = JSON.parse(JSON.stringify(cricketState));
+            cricketLastDarts = cricketDarts;
             playCricketVolley(cricketState, cricketDarts);
             cricketDarts = [];
             cricketVolley.textContent = "";
@@ -212,6 +217,32 @@ for (const n of cricketNumbers) {
     });
     cricketPad.appendChild(b);
 }
+
+const cricketUndo = document.getElementById("cricketUndo");
+cricketUndo.addEventListener("click", () => {
+    //Cas 1 : la volée vient d'^tre jouée, on la restaure
+    if (cricketSnapshot !== null) {
+        Object.assign(cricketState, cricketSnapshot);
+        cricketDarts = cricketLastDarts;
+        cricketSnapshot = null;
+        cricketMultiplier = 1;
+        updateMultiplierButtonsCricket();
+        renderCricket(cricketState);
+        cricketVolley.textContent = `Volée : ${cricketTexts().join(", ")}`;
+    }
+    // Cas 2 : annulation normale
+    if (cricketState.finished || cricketDarts.length === 0) {
+        return;
+    };
+    cricketDarts.pop();
+    cricketMultiplier = 1;
+    updateMultiplierButtonsCricket();
+    if (cricketDarts.length === 0) {
+        cricketVolley.textContent = "";
+    } else {
+        cricketVolley.textContent = `Volée : ${cricketTexts().join(", ")}`;
+    }
+})
 
 // ==== MENU ====
 
