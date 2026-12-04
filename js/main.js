@@ -1,9 +1,11 @@
 // ===== IMPORTS =====
-import { createGame, playVolley } from "./core/game.js";
 import { render } from "./ui/render.js";
 import { formatDart } from "./ui/format.js";
 import { createCricketGame, playCricketVolley } from "./core/cricket.js";
 import { renderCricket } from "./ui/renderCricket.js";
+import { startX01 } from "./ui/x01Game.js";
+import { createGame, playVolley, getWinners } from "./core/game.js";
+import { showWinner } from "./ui/winnerModal.js";
 
 // ==== FONCTIONS PARTAGEE ====
 function askNames(){
@@ -30,7 +32,7 @@ const CLASSIC_NUMBERS = [15, 16, 17, 18, 19, 20, 25];
 function askNumbers() {
     const reponse = prompt("Numéros à jouer (de 1 à 20, 25 pour le bull), séparés par des virgules");
     const numbers = [];
-
+    
     if (reponse !== null) {
         const morceaux = reponse.split(",");
         for (const morceau of morceaux) {
@@ -41,11 +43,11 @@ function askNumbers() {
             }
         }
     }
-
+    
     if (numbers.length === 0) {
         return CLASSIC_NUMBERS;
     }
-
+    
     numbers.sort((a, b) => a - b);
     return numbers;
 }
@@ -129,6 +131,9 @@ for (const n of numbers) {
             currentDarts = [];
             volleyText.textContent = "";
             render(game);
+            if (game.finished) {
+                showWinner(getWinners(game));
+            }
         }
     });
     pad.appendChild(b);
@@ -233,7 +238,7 @@ function buildCricketPad(numbers) {
             cricketMultiplier = 1;
             updateMultiplierButtonsCricket();
             cricketVolley.textContent = `Volée : ${cricketTexts().join(", ")}`;
-
+            
             if (cricketDarts.length === 3) {
                 cricketSnapshot = JSON.parse(JSON.stringify(cricketState));
                 cricketLastDarts = cricketDarts;
@@ -241,6 +246,9 @@ function buildCricketPad(numbers) {
                 cricketDarts = [];
                 cricketVolley.textContent = "";
                 renderCricket(cricketState);
+                if (cricketState.finished) {
+                    showWinner([cricketState.winner]);
+                }
             }
         });
         cricketPad.appendChild(b);
@@ -292,6 +300,9 @@ const capsGame = document.getElementById("capsGame");
 const cricketGame = document.getElementById("cricketGame");
 const btnCaps = document.getElementById("btnCaps");
 const btnCricket = document.getElementById("btnCricket");
+const x01Game = document.getElementById("x01Game");
+const btn301 = document.getElementById("btn301");
+const btn501 = document.getElementById("btn501");
 
 btnCaps.addEventListener("click", function(){
     menu.classList.add("hidden");
@@ -312,6 +323,17 @@ btnCricketCustom.addEventListener("click", function () {
     startCricket(numbers);
 });
 
+
+function launchX01(startScore) {
+    const doubleOut = confirm("Double-out obligatoire (finir sur un double) ?");
+    const names = askNames();
+    menu.classList.add("hidden");
+    x01Game.classList.remove("hidden");
+    startX01(names, startScore, doubleOut);
+}
+
+btn301.addEventListener("click", function () { launchX01(301); });
+btn501.addEventListener("click", function () { launchX01(501); });
 
 
 

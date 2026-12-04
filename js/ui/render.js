@@ -12,7 +12,7 @@ export function render(game) {
     } else {
         contractTitle.textContent = CONTRACTS[game.round-1].name;
     }
-
+    
     // A qui le tour ? 
     const turn = document.getElementById("turn");
     if(game.finished){
@@ -20,23 +20,26 @@ export function render(game) {
     } else {
         turn.textContent = `Au tour de ${game.players[game.currentPlayer].name}`;
     }
-
+    
     // 2. La liste des joueurs
     const list = document.getElementById("players");
     list.innerHTML = "";                    // on vide la liste avant de la remplir
-
+    
     for (let i = 0; i < game.players.length; i++){
         const player = game.players[i];
         const li = document.createElement("li");
-
+        
         let text = `${player.name} : ${player.capital}`;
         if (player.lastVolley && game.currentPlayer !== i){
-                text = text + ` (last round : ${player.lastVolley})`;
+            text = text + ` (last round : ${player.lastVolley})`;
         }
         li.textContent = text;
         list.appendChild(li);
+        if (!game.finished && i === game.currentPlayer) {
+            li.classList.add("current");
+        }
     }
-
+    
     //3. afficher le gagnant
     const winnerText = document.getElementById("winner");
     if (game.finished){

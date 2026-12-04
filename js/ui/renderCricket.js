@@ -23,9 +23,12 @@ export function renderCricket(game) {
     // ligne d'en-tête | joueur 1 | joueur 2 ...
     const header = document.createElement("tr");
     header.appendChild(document.createElement("th"));
-    for (const player of game.players) {
+    for (let i = 0; i < game.players.length; i++) {
         const th = document.createElement("th");
-        th.textContent = player.name;
+        th.textContent = game.players[i].name;
+        if (!game.finished && i === game.currentPlayer) {
+            th.classList.add("current");
+        }
         header.appendChild(th);
     }
     table.appendChild(header);
@@ -43,9 +46,15 @@ export function renderCricket(game) {
         }
         tr.appendChild(labelCell);
 
-        for (const player of game.players) {
+        for (let i = 0; i < game.players.length; i++) {
+            const player = game.players[i];
             const cell = document.createElement("td");
             cell.textContent = marksSymbol(player.marks[n]);
+            cell.classList.add("mark");
+            cell.classList.add(`mark-${player.marks[n]}`);
+            if (!game.finished && i === game.currentPlayer) {
+                cell.classList.add("current");
+            }
             tr.appendChild(cell);
         }
 
@@ -58,9 +67,12 @@ export function renderCricket(game) {
     pointsCell.textContent = "Points";
     pointsRow.appendChild(pointsCell);
 
-    for (const player of game.players) {
+    for (let i = 0; i < game.players.length; i++) {
         const cell = document.createElement("td");
-        cell.textContent = player.points;
+        cell.textContent = game.players[i].points;
+        if (!game.finished && i === game.currentPlayer) {
+            cell.classList.add("current");
+        }
         pointsRow.appendChild(cell);
     }
     table.appendChild(pointsRow);
@@ -69,6 +81,7 @@ export function renderCricket(game) {
 
     // au tour de / gagnant
     const turn = document.getElementById("cricketTurn");
+    turn.classList.toggle("winner", game.finished);
     if (game.finished) {
         turn.textContent = `Le gagnant est : ${game.winner}`;
     } else {
