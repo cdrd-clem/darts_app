@@ -1,44 +1,32 @@
+// ===== IMPORTS =====
 import { createGame, playVolley } from "./core/game.js";
 import { render } from "./ui/render.js";
 import { formatDart } from "./ui/format.js";
 import { createCricketGame, applyDart } from "./core/cricket.js";
 import { renderCricket } from "./ui/renderCricket.js";
 
-const menu = document.getElementById("menu");
-const capsGame = document.getElementById("capsGame");
-const cricketGame = document.getElementById("cricketGame");
-const btnCaps = document.getElementById("btnCaps");
-const btnCricket = document.getElementById("btnCricket");
-
-btnCaps.addEventListener("click", function(){
-    menu.classList.add("hidden");
-    capsGame.classList.remove("hidden")
-});
-
-btnCricket.addEventListener("click", function(){
-    menu.classList.add("hidden");
-    cricketGame.classList.remove("hidden")
-});
-
-const reponse = prompt("Noms des joueurs, séparés par des virgules");
-let names = [];
-
-if (reponse !== null) {
-    const morceaux = reponse.split(",");
-    for (const morceau of morceaux) {
-        const nom = morceau.trim();
-        if (nom !== "") {
-            names.push(nom);
+// ==== FONCTIONS PARTAGEE ====
+function askNames(){
+    const reponse = prompt("Noms des joueurs, séparés par des virgules");
+    let names = [];
+    
+    if (reponse !== null) {
+        const morceaux = reponse.split(",");
+        for (const morceau of morceaux) {
+            const nom = morceau.trim();
+            if (nom !== "") {
+                names.push(nom);
+            }
         }
     }
+    if (names.length === 0) {
+        names = ["Joueur 1", "Joueur 2"];
+    }
+    return names;
 }
 
-if (names.length === 0) {
-    names = ["Joueur 1", "Joueur 2"];
-}
-
-const game = createGame(names);
-render(game);
+// ==== CAPS ====
+let game = null;
 
 let currentMultiplier = 1;
 const btnSimple = document.getElementById("btnSimple");
@@ -147,7 +135,34 @@ btnUndo.addEventListener("click", () => {
     }
 })
 
-const test = createCricketGame(["Alice", "Bob"], [15, 16, 17, 18, 19, 20, 25]);
-applyDart(test, 20, 3);
-applyDart(test, 19, 1);
-renderCricket(test);
+// ==== CRICKET ====
+let cricketState = null;
+
+
+// ==== MENU ====
+
+const menu = document.getElementById("menu");
+const capsGame = document.getElementById("capsGame");
+const cricketGame = document.getElementById("cricketGame");
+const btnCaps = document.getElementById("btnCaps");
+const btnCricket = document.getElementById("btnCricket");
+
+btnCaps.addEventListener("click", function(){
+    menu.classList.add("hidden");
+    capsGame.classList.remove("hidden");
+    const names = askNames();
+    game = createGame(names);
+    render(game);
+});
+
+btnCricket.addEventListener("click", function(){
+    menu.classList.add("hidden");
+    cricketGame.classList.remove("hidden");
+    const names = askNames();
+    cricketState =createCricketGame(names,[15, 16, 17, 18, 19, 20, 25]);
+    renderCricket(cricketState)
+});
+
+
+
+
