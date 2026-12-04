@@ -1,7 +1,24 @@
 import { createGame, playVolley } from "./core/game.js";
 import { render } from "./ui/render.js";
 import { formatDart } from "./ui/format.js";
-import { createCricketGame } from "./core/cricket.js";
+import { createCricketGame, applyDart } from "./core/cricket.js";
+import { renderCricket } from "./ui/renderCricket.js";
+
+const menu = document.getElementById("menu");
+const capsGame = document.getElementById("capsGame");
+const cricketGame = document.getElementById("cricketGame");
+const btnCaps = document.getElementById("btnCaps");
+const btnCricket = document.getElementById("btnCricket");
+
+btnCaps.addEventListener("click", function(){
+    menu.classList.add("hidden");
+    capsGame.classList.remove("hidden")
+});
+
+btnCricket.addEventListener("click", function(){
+    menu.classList.add("hidden");
+    cricketGame.classList.remove("hidden")
+});
 
 const reponse = prompt("Noms des joueurs, séparés par des virgules");
 let names = [];
@@ -130,23 +147,7 @@ btnUndo.addEventListener("click", () => {
     }
 })
 
-import {  playCricketVolley } from "./core/cricket.js";
-
-const g = createCricketGame(["Alice", "Bob"], [15, 20]);
-playCricketVolley(g, [[20, 3], [0, 1], [0, 1]]);
-console.log(g.currentPlayer, g.finished);          // attendu : 1 false
-playCricketVolley(g, [[5, 1], [0, 1], [0, 1]]);
-console.log(g.currentPlayer, g.finished);          // attendu : 0 false
-
-const h = createCricketGame(["Alice", "Bob"], [15, 20]);
-h.players[0].marks[20] = 3;
-playCricketVolley(h, [[15, 3], [0, 1], [0, 1]]);
-console.log(h.finished, h.winner, h.currentPlayer); // attendu : true "Alice" 0
-
-const k = createCricketGame(["Alice", "Bob"], [15, 20]);
-k.players[1].points = 50;
-k.players[0].marks[20] = 3;
-playCricketVolley(k, [[15, 3], [0, 1], [0, 1]]);
-console.log(k.finished, k.currentPlayer);          // attendu : false 1
-
-playCricketVolley(h, [[20, 1], [0, 1], [0, 1]]);   // attendu : erreur « La partie est terminée. »
+const test = createCricketGame(["Alice", "Bob"], [15, 16, 17, 18, 19, 20, 25]);
+applyDart(test, 20, 3);
+applyDart(test, 19, 1);
+renderCricket(test);

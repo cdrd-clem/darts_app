@@ -19,3 +19,17 @@ button {
     background-color: #2d6cdf;
     color: white;
 }
+
+#cricket table {
+    border-collapse: collapse;
+    margin: 10px auto;
+}
+
+#cricket th,
+#cricket td {
+    border: 1px solid #888;
+    padding: 8px 14px;
+    text-align: center;
+}
+
+.hidden { display: none; }
