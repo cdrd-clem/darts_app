@@ -128,4 +128,6 @@ export function startX01(names, startScore, doubleOut) {
     });
 
     render();
+
+    return game;
 }

@@ -11,6 +11,9 @@
     <meta name="theme-color" content="#0d0d16">
 </head>
 <body>
+    <button id="btnBack" class="hidden">← Menu</button>
+
+    <!-- Menu d'accueil -->
     <div id="menu">
         <button id="btnCaps">Caps</button>
         <button id="btnCricket">Cricket</button>
@@ -18,7 +21,12 @@
         <button id="btn301">301</button>
         <button id="btn501">501</button>
     </div>
-    <div id="capsGame" class="hidden"> 
+
+    <!-- Écran de configuration (rempli par js/ui/setupScreen.js) -->
+    <div id="setup" class="hidden"></div>
+
+    <!-- Caps -->
+    <div id="capsGame" class="hidden">
         <h1>Caps</h1>
         <h2 id="contract"></h2>
         <p id="turn"></p>
@@ -33,11 +41,12 @@
         <div id="pad"></div>
         <p id="volley"></p>
     </div>
+
+    <!-- Cricket -->
     <div id="cricketGame" class="hidden">
         <h1>Cricket</h1>
-        <div id="cricket"></div>
         <p id="cricketTurn"></p>
-         <p id="cricketWinner"></p>
+        <div id="cricket"></div>
         <div id="cricketMultipliers">
             <button id="cricketSimple">Simple</button>
             <button id="cricketDouble">Double</button>
@@ -45,10 +54,10 @@
             <button id="cricketUndo">Annuler</button>
         </div>
         <div id="cricketPad"></div>
-         <p id="cricketVolley"></p>
+        <p id="cricketVolley"></p>
     </div>
-    <div id="x01Game" class="hidden">
 
-    </div>
+    <!-- 301 / 501 (rempli par js/ui/x01Game.js) -->
+    <div id="x01Game" class="hidden"></div>
 </body>
 </html>

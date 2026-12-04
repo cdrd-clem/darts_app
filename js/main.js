@@ -1,56 +1,37 @@
 // ===== IMPORTS =====
-import { render } from "./ui/render.js";
-import { formatDart } from "./ui/format.js";
-import { createCricketGame, playCricketVolley } from "./core/cricket.js";
-import { renderCricket } from "./ui/renderCricket.js";
-import { startX01 } from "./ui/x01Game.js";
 import { createGame, playVolley, getWinners } from "./core/game.js";
-import { showWinner } from "./ui/winnerModal.js";
+import { createCricketGame, playCricketVolley } from "./core/cricket.js";
+import { render } from "./ui/render.js";
+import { renderCricket } from "./ui/renderCricket.js";
+import { formatDart } from "./ui/format.js";
+import { startX01 } from "./ui/x01Game.js";
+import { showWinner, closeWinner } from "./ui/winnerModal.js";
+import { showSetup, CLASSIC_NUMBERS } from "./ui/setupScreen.js";
+import { askConfirm, closeConfirm } from "./ui/confirmDialog.js";
 
-// ==== FONCTIONS PARTAGEE ====
-function askNames(){
-    const reponse = prompt("Noms des joueurs, séparés par des virgules");
-    let names = [];
-    
-    if (reponse !== null) {
-        const morceaux = reponse.split(",");
-        for (const morceau of morceaux) {
-            const nom = morceau.trim();
-            if (nom !== "") {
-                names.push(nom);
-            }
-        }
+
+// ==== ÉCRANS ====
+// Un seul écran est visible à la fois : menu, setup, capsGame, cricketGame ou x01Game.
+const screens = {
+    menu: document.getElementById("menu"),
+    setup: document.getElementById("setup"),
+    capsGame: document.getElementById("capsGame"),
+    cricketGame: document.getElementById("cricketGame"),
+    x01Game: document.getElementById("x01Game"),
+};
+const btnBack = document.getElementById("btnBack");
+
+function showScreen(name) {
+    for (const key of Object.keys(screens)) {
+        screens[key].classList.toggle("hidden", key !== name);
     }
-    if (names.length === 0) {
-        names = ["Joueur 1", "Joueur 2"];
-    }
-    return names;
+    // le bouton "Menu" n'existe que pendant une partie
+    const inGame = name === "capsGame" || name === "cricketGame" || name === "x01Game";
+    btnBack.classList.toggle("hidden", !inGame);
+    closeWinner();
+    closeConfirm();
 }
 
-const CLASSIC_NUMBERS = [15, 16, 17, 18, 19, 20, 25];
-
-function askNumbers() {
-    const reponse = prompt("Numéros à jouer (de 1 à 20, 25 pour le bull), séparés par des virgules");
-    const numbers = [];
-    
-    if (reponse !== null) {
-        const morceaux = reponse.split(",");
-        for (const morceau of morceaux) {
-            const n = Number(morceau.trim());
-            const valid = Number.isInteger(n) && ((n >= 1 && n <= 20) || n === 25);
-            if (valid && !numbers.includes(n)) {
-                numbers.push(n);
-            }
-        }
-    }
-    
-    if (numbers.length === 0) {
-        return CLASSIC_NUMBERS;
-    }
-    
-    numbers.sort((a, b) => a - b);
-    return numbers;
-}
 
 // ==== CAPS ====
 let game = null;
@@ -95,9 +76,8 @@ function currentTexts() {
 }
 
 const pad = document.getElementById("pad");
-const volleyText = document.getElementById("volley");      // ← geste 1 : ici, une seule fois
+const volleyText = document.getElementById("volley");
 const numbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 25];
-
 
 for (const n of numbers) {
     const b = document.createElement("button");
@@ -121,7 +101,7 @@ for (const n of numbers) {
         currentMultiplier = 1;
         updateMultiplierButtons();
         const textes = currentTexts();
-        volleyText.textContent = `Volée : ${currentTexts().join(", ")}`;
+        volleyText.textContent = `Volée : ${textes.join(", ")}`;
         if (currentDarts.length === 3) {
             snapshot = JSON.parse(JSON.stringify(game));
             lastDarts = currentDarts;
@@ -141,7 +121,7 @@ for (const n of numbers) {
 
 const btnUndo = document.getElementById("btnUndo");
 btnUndo.addEventListener("click", () => {
-    //Cas 1 : la volée vient d'^tre jouée, on la restaure
+    // Cas 1 : la volée vient d'être jouée, on la restaure
     if (snapshot !== null) {
         Object.assign(game, snapshot);
         currentDarts = lastDarts;
@@ -149,12 +129,12 @@ btnUndo.addEventListener("click", () => {
         currentMultiplier = 1;
         updateMultiplierButtons();
         render(game);
-        volleyText.textContent = `VOlée : ${currentTexts().join(", ")}`
+        volleyText.textContent = `Volée : ${currentTexts().join(", ")}`;
     }
     // Cas 2 : annulation normale
     if (game.finished || currentDarts.length === 0) {
         return;
-    };
+    }
     currentDarts.pop();
     currentMultiplier = 1;
     updateMultiplierButtons();
@@ -163,7 +143,22 @@ btnUndo.addEventListener("click", () => {
     } else {
         volleyText.textContent = `Volée : ${currentTexts().join(", ")}`;
     }
-})
+});
+
+// Lance une nouvelle partie de Caps (tout est remis à zéro)
+function startCaps(names) {
+    showScreen("capsGame");
+    currentMode = "caps";
+    game = createGame(names);
+    currentDarts = [];
+    snapshot = null;
+    lastDarts = [];
+    currentMultiplier = 1;
+    updateMultiplierButtons();
+    volleyText.textContent = "";
+    render(game);
+}
+
 
 // ==== CRICKET ====
 let cricketState = null;
@@ -184,27 +179,23 @@ function updateMultiplierButtonsCricket() {
 
 updateMultiplierButtonsCricket();
 
-cricketSimple.addEventListener("click", () =>{
-    cricketMultiplier =1;
+cricketSimple.addEventListener("click", () => {
+    cricketMultiplier = 1;
     updateMultiplierButtonsCricket();
-}
-)
+});
 
-cricketDouble.addEventListener("click", () =>{
-    cricketMultiplier =2;
+cricketDouble.addEventListener("click", () => {
+    cricketMultiplier = 2;
     updateMultiplierButtonsCricket();
-}
-)
+});
 
-cricketTriple.addEventListener("click", () =>{
-    cricketMultiplier =3;
+cricketTriple.addEventListener("click", () => {
+    cricketMultiplier = 3;
     updateMultiplierButtonsCricket();
-}
-)
+});
 
 const cricketPad = document.getElementById("cricketPad");
 const cricketVolley = document.getElementById("cricketVolley");
-const cricketNumbers = [0,15,16,17,18,19,20,25];
 
 function cricketTexts() {
     const textes = [];
@@ -214,9 +205,10 @@ function cricketTexts() {
     return textes;
 }
 
-function buildCricketPad(numbers) {
+// Construit le pavé avec les numéros de la partie (le 0 = manqué est ajouté)
+function buildCricketPad(cricketNumbers) {
     cricketPad.innerHTML = "";
-    const padNumbers = [0, ...numbers];
+    const padNumbers = [0, ...cricketNumbers];
     for (const n of padNumbers) {
         const b = document.createElement("button");
         b.textContent = n;
@@ -238,7 +230,7 @@ function buildCricketPad(numbers) {
             cricketMultiplier = 1;
             updateMultiplierButtonsCricket();
             cricketVolley.textContent = `Volée : ${cricketTexts().join(", ")}`;
-            
+
             if (cricketDarts.length === 3) {
                 cricketSnapshot = JSON.parse(JSON.stringify(cricketState));
                 cricketLastDarts = cricketDarts;
@@ -255,21 +247,9 @@ function buildCricketPad(numbers) {
     }
 }
 
-function startCricket(numbers) {
-    menu.classList.add("hidden");
-    cricketGame.classList.remove("hidden");
-    const names = askNames();
-    cricketState = createCricketGame(names, numbers);
-    cricketDarts = [];
-    cricketSnapshot = null;
-    cricketVolley.textContent = "";
-    buildCricketPad(numbers);
-    renderCricket(cricketState);
-}
-
 const cricketUndo = document.getElementById("cricketUndo");
 cricketUndo.addEventListener("click", () => {
-    //Cas 1 : la volée vient d'^tre jouée, on la restaure
+    // Cas 1 : la volée vient d'être jouée, on la restaure
     if (cricketSnapshot !== null) {
         Object.assign(cricketState, cricketSnapshot);
         cricketDarts = cricketLastDarts;
@@ -282,7 +262,7 @@ cricketUndo.addEventListener("click", () => {
     // Cas 2 : annulation normale
     if (cricketState.finished || cricketDarts.length === 0) {
         return;
-    };
+    }
     cricketDarts.pop();
     cricketMultiplier = 1;
     updateMultiplierButtonsCricket();
@@ -293,47 +273,103 @@ cricketUndo.addEventListener("click", () => {
     }
 });
 
-// ==== MENU ====
-
-const menu = document.getElementById("menu");
-const capsGame = document.getElementById("capsGame");
-const cricketGame = document.getElementById("cricketGame");
-const btnCaps = document.getElementById("btnCaps");
-const btnCricket = document.getElementById("btnCricket");
-const x01Game = document.getElementById("x01Game");
-const btn301 = document.getElementById("btn301");
-const btn501 = document.getElementById("btn501");
-
-btnCaps.addEventListener("click", function(){
-    menu.classList.add("hidden");
-    capsGame.classList.remove("hidden");
-    const names = askNames();
-    game = createGame(names);
-    render(game);
-});
-
-const btnCricketCustom = document.getElementById("btnCricketCustom");
-
-btnCricket.addEventListener("click", function () {
-    startCricket(CLASSIC_NUMBERS);
-});
-
-btnCricketCustom.addEventListener("click", function () {
-    const numbers = askNumbers();
-    startCricket(numbers);
-});
-
-
-function launchX01(startScore) {
-    const doubleOut = confirm("Double-out obligatoire (finir sur un double) ?");
-    const names = askNames();
-    menu.classList.add("hidden");
-    x01Game.classList.remove("hidden");
-    startX01(names, startScore, doubleOut);
+// Lance une nouvelle partie de Cricket avec ces numéros (tout est remis à zéro)
+function startCricket(cricketNumbers, names) {
+    showScreen("cricketGame");
+    currentMode = "cricket";
+    cricketState = createCricketGame(names, cricketNumbers);
+    cricketDarts = [];
+    cricketSnapshot = null;
+    cricketLastDarts = [];
+    cricketMultiplier = 1;
+    updateMultiplierButtonsCricket();
+    cricketVolley.textContent = "";
+    buildCricketPad(cricketNumbers);
+    renderCricket(cricketState);
 }
 
-btn301.addEventListener("click", function () { launchX01(301); });
-btn501.addEventListener("click", function () { launchX01(501); });
+
+// ==== 301 / 501 ====
+let x01State = null;
+
+function startX01Game(startScore, names, doubleOut) {
+    showScreen("x01Game");
+    currentMode = "x01";
+    x01State = startX01(names, startScore, doubleOut);
+}
 
 
+// ==== RETOUR AU MENU ====
+let currentMode = null; // "caps", "cricket" ou "x01"
 
+function isGameOver() {
+    if (currentMode === "caps") {
+        return game === null || game.finished;
+    }
+    if (currentMode === "cricket") {
+        return cricketState === null || cricketState.finished;
+    }
+    if (currentMode === "x01") {
+        return x01State === null || x01State.finished;
+    }
+    return true;
+}
+
+btnBack.addEventListener("click", () => {
+    if (isGameOver()) {
+        showScreen("menu");
+    } else {
+        askConfirm("Quitter la partie en cours ?", "Quitter", () => {
+            showScreen("menu");
+        });
+    }
+});
+
+
+// ==== MENU ====
+function backToMenu() {
+    showScreen("menu");
+}
+
+document.getElementById("btnCaps").addEventListener("click", () => {
+    showScreen("setup");
+    showSetup({
+        title: "Caps",
+        onStart: (result) => startCaps(result.names),
+        onCancel: backToMenu,
+    });
+});
+
+document.getElementById("btnCricket").addEventListener("click", () => {
+    showScreen("setup");
+    showSetup({
+        title: "Cricket",
+        onStart: (result) => startCricket(CLASSIC_NUMBERS, result.names),
+        onCancel: backToMenu,
+    });
+});
+
+document.getElementById("btnCricketCustom").addEventListener("click", () => {
+    showScreen("setup");
+    showSetup({
+        title: "Cricket personnalisé",
+        numbersOption: true,
+        onStart: (result) => startCricket(result.numbers, result.names),
+        onCancel: backToMenu,
+    });
+});
+
+function openX01Setup(startScore) {
+    showScreen("setup");
+    showSetup({
+        title: `${startScore}`,
+        doubleOutOption: true,
+        onStart: (result) => startX01Game(startScore, result.names, result.doubleOut),
+        onCancel: backToMenu,
+    });
+}
+
+document.getElementById("btn301").addEventListener("click", () => openX01Setup(301));
+document.getElementById("btn501").addEventListener("click", () => openX01Setup(501));
+
+showScreen("menu");
