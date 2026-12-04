@@ -25,6 +25,31 @@ function askNames(){
     return names;
 }
 
+const CLASSIC_NUMBERS = [15, 16, 17, 18, 19, 20, 25];
+
+function askNumbers() {
+    const reponse = prompt("Numéros à jouer (de 1 à 20, 25 pour le bull), séparés par des virgules");
+    const numbers = [];
+
+    if (reponse !== null) {
+        const morceaux = reponse.split(",");
+        for (const morceau of morceaux) {
+            const n = Number(morceau.trim());
+            const valid = Number.isInteger(n) && ((n >= 1 && n <= 20) || n === 25);
+            if (valid && !numbers.includes(n)) {
+                numbers.push(n);
+            }
+        }
+    }
+
+    if (numbers.length === 0) {
+        return CLASSIC_NUMBERS;
+    }
+
+    numbers.sort((a, b) => a - b);
+    return numbers;
+}
+
 // ==== CAPS ====
 let game = null;
 
@@ -184,38 +209,54 @@ function cricketTexts() {
     return textes;
 }
 
-for (const n of cricketNumbers) {
-    const b = document.createElement("button");
-    b.textContent = n;
-    b.addEventListener("click", () => {
-        if (cricketState.finished) {
-            return;
-        }
-        if (n === 25 && cricketMultiplier === 3) {
-            cricketVolley.textContent = "Pas de triple bull.";
+function buildCricketPad(numbers) {
+    cricketPad.innerHTML = "";
+    const padNumbers = [0, ...numbers];
+    for (const n of padNumbers) {
+        const b = document.createElement("button");
+        b.textContent = n;
+        b.addEventListener("click", () => {
+            if (cricketState.finished) {
+                return;
+            }
+            if (n === 25 && cricketMultiplier === 3) {
+                cricketVolley.textContent = "Pas de triple bull.";
+                cricketMultiplier = 1;
+                updateMultiplierButtonsCricket();
+                return;
+            }
+            if (n === 0) {
+                cricketMultiplier = 1;
+            }
+            cricketDarts.push([n, cricketMultiplier]);
+            cricketSnapshot = null;
             cricketMultiplier = 1;
             updateMultiplierButtonsCricket();
-            return;
-        }
-        if (n === 0) {
-            cricketMultiplier = 1;
-        }
-        cricketDarts.push([n, cricketMultiplier]);
-        cricketSnapshot = null;
-        cricketMultiplier = 1;
-        updateMultiplierButtonsCricket();
-        cricketVolley.textContent = `Volée : ${cricketTexts().join(", ")}`;
-        
-        if (cricketDarts.length === 3) {
-            cricketSnapshot = JSON.parse(JSON.stringify(cricketState));
-            cricketLastDarts = cricketDarts;
-            playCricketVolley(cricketState, cricketDarts);
-            cricketDarts = [];
-            cricketVolley.textContent = "";
-            renderCricket(cricketState);
-        }
-    });
-    cricketPad.appendChild(b);
+            cricketVolley.textContent = `Volée : ${cricketTexts().join(", ")}`;
+
+            if (cricketDarts.length === 3) {
+                cricketSnapshot = JSON.parse(JSON.stringify(cricketState));
+                cricketLastDarts = cricketDarts;
+                playCricketVolley(cricketState, cricketDarts);
+                cricketDarts = [];
+                cricketVolley.textContent = "";
+                renderCricket(cricketState);
+            }
+        });
+        cricketPad.appendChild(b);
+    }
+}
+
+function startCricket(numbers) {
+    menu.classList.add("hidden");
+    cricketGame.classList.remove("hidden");
+    const names = askNames();
+    cricketState = createCricketGame(names, numbers);
+    cricketDarts = [];
+    cricketSnapshot = null;
+    cricketVolley.textContent = "";
+    buildCricketPad(numbers);
+    renderCricket(cricketState);
 }
 
 const cricketUndo = document.getElementById("cricketUndo");
@@ -242,7 +283,7 @@ cricketUndo.addEventListener("click", () => {
     } else {
         cricketVolley.textContent = `Volée : ${cricketTexts().join(", ")}`;
     }
-})
+});
 
 // ==== MENU ====
 
@@ -260,12 +301,15 @@ btnCaps.addEventListener("click", function(){
     render(game);
 });
 
-btnCricket.addEventListener("click", function(){
-    menu.classList.add("hidden");
-    cricketGame.classList.remove("hidden");
-    const names = askNames();
-    cricketState =createCricketGame(names,[15, 16, 17, 18, 19, 20, 25]);
-    renderCricket(cricketState)
+const btnCricketCustom = document.getElementById("btnCricketCustom");
+
+btnCricket.addEventListener("click", function () {
+    startCricket(CLASSIC_NUMBERS);
+});
+
+btnCricketCustom.addEventListener("click", function () {
+    const numbers = askNumbers();
+    startCricket(numbers);
 });
 
 

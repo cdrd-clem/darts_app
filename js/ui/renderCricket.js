@@ -13,14 +13,14 @@ function marksSymbol(count) {
     }
 }
 
-//construire le tableau dans la page
+// construire le tableau dans la page
 export function renderCricket(game) {
     const container = document.getElementById("cricket");
     container.innerHTML = "";
-    
+
     const table = document.createElement("table");
-    
-    //Ligne d'en-tête | joueur 1 | joueur 2 ...
+
+    // ligne d'en-tête | joueur 1 | joueur 2 ...
     const header = document.createElement("tr");
     header.appendChild(document.createElement("th"));
     for (const player of game.players) {
@@ -29,12 +29,12 @@ export function renderCricket(game) {
         header.appendChild(th);
     }
     table.appendChild(header);
-    
-    // une ligne par numéro
+
     // une ligne par numéro
     for (const n of game.numbers) {
         const tr = document.createElement("tr");
-        // la celulle du numéro
+
+        // la cellule du numéro
         const labelCell = document.createElement("td");
         if (n === 25) {
             labelCell.textContent = "Bull";
@@ -42,51 +42,36 @@ export function renderCricket(game) {
             labelCell.textContent = n;
         }
         tr.appendChild(labelCell);
-        
+
         for (const player of game.players) {
             const cell = document.createElement("td");
             cell.textContent = marksSymbol(player.marks[n]);
             tr.appendChild(cell);
         }
-        
+
         table.appendChild(tr);
     }
-    
-    
+
     // ligne des points
     const pointsRow = document.createElement("tr");
     const pointsCell = document.createElement("td");
     pointsCell.textContent = "Points";
     pointsRow.appendChild(pointsCell);
-    
+
     for (const player of game.players) {
         const cell = document.createElement("td");
         cell.textContent = player.points;
         pointsRow.appendChild(cell);
     }
     table.appendChild(pointsRow);
-    
+
     container.appendChild(table);
-    
-    //Au tour de
+
+    // au tour de / gagnant
     const turn = document.getElementById("cricketTurn");
-    if(game.finished){
-        turn.textContent = "";
+    if (game.finished) {
+        turn.textContent = `Le gagnant est : ${game.winner}`;
     } else {
         turn.textContent = `Au tour de ${game.players[game.currentPlayer].name}`;
     }
-    
-    //Affiche le gagnant
-    const winnerText = document.getElementById("winner");
-    if (game.finished){
-        const winners = getWinners(game);
-        if(winners.length === 1){
-            winnerText.textContent = `Le Gagnant est : ${winners.join(", ")}`
-        } else {
-            winnerText.textContent = "Egalité"
-        }
-    } else {
-        winnerText.textContent = ""
-    }
-    
 }
