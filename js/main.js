@@ -460,3 +460,8 @@ document.getElementById("btnBaseball").addEventListener("click", () => {
 });
 
 showScreen("menu");
+
+// Mode hors ligne : enregistre le service worker (sw.js, à la racine du projet)
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch((err) => console.warn("Service worker non enregistré :", err));
+}
